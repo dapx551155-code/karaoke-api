@@ -11,7 +11,7 @@ if (empty($username) || empty($password)) {
     exit();
 }
 
-$stmt = $conn->prepare("SELECT id, username, password_hash FROM users WHERE username = ?");
+$stmt = $conn->prepare("SELECT id, username, password_hash, avatar_url FROM users WHERE username = ?");
 $stmt->bind_param("s", $username);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
@@ -20,7 +20,8 @@ if ($user && password_verify($password, $user['password_hash'])) {
     echo json_encode([
         "success" => true,
         "user_id" => (int)$user['id'],
-        "username" => $user['username']
+        "username" => $user['username'],
+        'avatar_url' => $user['avatar_url'] ?? ''
     ], JSON_UNESCAPED_UNICODE);
 } else {
     http_response_code(401);
